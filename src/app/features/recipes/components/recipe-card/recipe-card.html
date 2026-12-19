@@ -1,0 +1,16 @@
+<div class="recipe-card">
+  <img [src]="recipe().image" [alt]="recipe().name" />
+
+  <div class="content">
+    <h3>{{ recipe().name }}</h3>
+
+    <p>{{ recipe().cuisine }}</p>
+
+    <div class="details">
+      <span>⭐ {{ recipe().rating }}</span>
+      <span>{{ recipe().difficulty }}</span>
+    </div>
+
+    <p>{{ recipe().prepTimeMinutes }} min preparation</p>
+  </div>
+</div>

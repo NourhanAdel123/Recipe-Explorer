@@ -1,0 +1,51 @@
+<h1>Explore Recipes</h1>
+
+<div class="search-box">
+  <input type="text" placeholder="Search recipes..." [(ngModel)]="searchQuery" />
+  <button (click)="searchRecipes()">Search</button>
+</div>
+
+<div class="filter-box">
+  <label for="tag">Filter by Tag:</label>
+
+  <select id="tag" [(ngModel)]="selectedTag" (change)="filterByTag()">
+    <option value="">All Tags</option>
+
+    @for (tag of tags; track tag) {
+      <option [value]="tag">{{ tag }}</option>
+    }
+  </select>
+</div>
+
+<div class="filter-box">
+  <label for="mealType">Filter by Meal Type:</label>
+
+  <select id="mealType" [(ngModel)]="selectedMealType" (change)="filterByMealType()">
+    <option value="">All Meal Types</option>
+
+    @for (type of mealTypes; track type) {
+      <option [value]="type">{{ type }}</option>
+    }
+  </select>
+</div>
+
+@if (loading()) {
+  <p>Loading recipes...</p>
+}
+
+@if (error()) {
+  <p>{{ error() }}</p>
+  <button (click)="loadRecipes()">Try Again</button>
+}
+
+@if (!loading() && !error() && recipes().length === 0) {
+  <p>No recipes found.</p>
+}
+
+@if (!loading() && !error()) {
+  <div class="recipes-container">
+    @for (recipe of recipes(); track recipe.id) {
+      <app-recipe-card [recipe]="recipe" />
+    }
+  </div>
+}

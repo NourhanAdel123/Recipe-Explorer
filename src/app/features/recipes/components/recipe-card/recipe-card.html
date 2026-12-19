@@ -1,16 +1,33 @@
-<div class="recipe-card">
-  <img [src]="recipe().image" [alt]="recipe().name" />
+<article class="recipe-card">
+  <div class="media">
+    @if (recipe().image; as image) {
+      <img [src]="image" [alt]="recipe().name" loading="lazy" decoding="async" />
+    } @else {
+      <div class="image-placeholder" aria-hidden="true">No image</div>
+    }
+
+    @if (recipe().difficulty; as difficulty) {
+      <span class="badge" [class]="difficultyClass()">{{ difficulty }}</span>
+    }
+  </div>
 
   <div class="content">
-    <h3>{{ recipe().name }}</h3>
+    <h2 class="title">{{ recipe().name }}</h2>
 
-    <p>{{ recipe().cuisine }}</p>
+    @if (recipe().cuisine; as cuisine) {
+      <p class="cuisine">{{ cuisine }}</p>
+    }
 
-    <div class="details">
-      <span>⭐ {{ recipe().rating }}</span>
-      <span>{{ recipe().difficulty }}</span>
+    <div class="meta">
+      @if (recipe().rating !== undefined) {
+        <span class="rating" [attr.aria-label]="'Rated ' + recipe().rating + ' out of 5'">
+          <span aria-hidden="true">★</span> {{ recipe().rating }}
+        </span>
+      }
+
+      @if (recipe().prepTimeMinutes !== undefined) {
+        <span class="prep-time">{{ recipe().prepTimeMinutes }} min prep</span>
+      }
     </div>
-
-    <p>{{ recipe().prepTimeMinutes }} min preparation</p>
   </div>
-</div>
+</article>

@@ -1,20 +1,25 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { environment } from '../../../../environments/environment';
 import { Observable } from 'rxjs';
-import { DeleteRecipeResponse, Recipe, RecipesResponse } from '../models/recipe.model';
+import { environment } from '../../../../environments/environment';
+import {
+  CreateRecipePayload,
+  DeleteRecipeResponse,
+  Recipe,
+  RecipeQueryParams,
+  RecipesResponse,
+  UpdateRecipePayload,
+} from '../models/recipe.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class RecipesService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiBaseUrl}/recipes`;
 
-  private baseUrl = `${environment.apiBaseUrl}`;
-
-  getRecipes(limit: number = 10, skip: number = 0): Observable<RecipesResponse> {
-    const params = new HttpParams().set('limit', limit).set('skip', skip);
-
+  getRecipes(query: RecipeQueryParams = {}): Observable<RecipesResponse> {
+    const params = this.buildParams(query);
     return this.http.get<RecipesResponse>(this.baseUrl, { params });
   }
 
@@ -22,9 +27,8 @@ export class RecipesService {
     return this.http.get<Recipe>(`${this.baseUrl}/${id}`);
   }
 
-  searchRecipe(query: string): Observable<RecipesResponse> {
-    const params = new HttpParams().set('q', query.trim());
-
+  searchRecipes(term: string, query: RecipeQueryParams = {}): Observable<RecipesResponse> {
+    const params = this.buildParams(query).set('q', term.trim());
     return this.http.get<RecipesResponse>(`${this.baseUrl}/search`, { params });
   }
 
@@ -32,29 +36,49 @@ export class RecipesService {
     return this.http.get<string[]>(`${this.baseUrl}/tags`);
   }
 
-  getRecipesByTag(tag: string): Observable<RecipesResponse> {
-    return this.http.get<RecipesResponse>(`${this.baseUrl}/tag/${encodeURIComponent(tag)}`);
+  getRecipesByTag(tag: string, query: RecipeQueryParams = {}): Observable<RecipesResponse> {
+    const params = this.buildParams(query);
+    return this.http.get<RecipesResponse>(`${this.baseUrl}/tag/${encodeURIComponent(tag)}`, {
+      params,
+    });
   }
 
-  sortRecipes(sortBy: string, order: 'asc' | 'desc' = 'asc'): Observable<RecipesResponse> {
-    const params = new HttpParams().set('sortBy', sortBy).set('order', order);
-
-    return this.http.get<RecipesResponse>(this.baseUrl, { params });
+  getRecipesByMealType(type: string, query: RecipeQueryParams = {}): Observable<RecipesResponse> {
+    const params = this.buildParams(query);
+    return this.http.get<RecipesResponse>(`${this.baseUrl}/meal-type/${encodeURIComponent(type)}`, {
+      params,
+    });
   }
 
-  getRecipesByMealType(type: string): Observable<RecipesResponse> {
-    return this.http.get<RecipesResponse>(`${this.baseUrl}/meal-type/${encodeURIComponent(type)}`);
-  }
-
-  addRecipe(recipe: Partial<Recipe>): Observable<Recipe> {
+  addRecipe(recipe: CreateRecipePayload): Observable<Recipe> {
     return this.http.post<Recipe>(`${this.baseUrl}/add`, recipe);
   }
 
-  updateRecipe(id: number, recipe: Partial<Recipe>): Observable<Recipe> {
+
+  updateRecipe(id: number, recipe: UpdateRecipePayload): Observable<Recipe> {
     return this.http.patch<Recipe>(`${this.baseUrl}/${id}`, recipe);
   }
 
   deleteRecipe(id: number): Observable<DeleteRecipeResponse> {
     return this.http.delete<DeleteRecipeResponse>(`${this.baseUrl}/${id}`);
+  }
+
+  private buildParams(query: RecipeQueryParams): HttpParams {
+    let params = new HttpParams();
+
+    if (query.limit !== undefined) {
+      params = params.set('limit', query.limit);
+    }
+    if (query.skip !== undefined) {
+      params = params.set('skip', query.skip);
+    }
+    if (query.sortBy) {
+      params = params.set('sortBy', query.sortBy);
+    }
+    if (query.order) {
+      params = params.set('order', query.order);
+    }
+
+    return params;
   }
 }

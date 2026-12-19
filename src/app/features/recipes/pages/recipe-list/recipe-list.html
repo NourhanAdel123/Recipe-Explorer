@@ -1,51 +1,84 @@
-<h1>Explore Recipes</h1>
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Explore Recipes</h1>
+      <p class="subtitle">Browse recipes, search by keyword, or filter by tag and meal type.</p>
+    </div>
+  </header>
 
-<div class="search-box">
-  <input type="text" placeholder="Search recipes..." [(ngModel)]="searchQuery" />
-  <button (click)="searchRecipes()">Search</button>
-</div>
+  <section class="controls" aria-label="Search and filter recipes">
+    <form class="search-form" (ngSubmit)="onSearchSubmit()" role="search">
+      <label class="sr-only" for="recipe-search">Search recipes</label>
+      <input
+        id="recipe-search"
+        name="search"
+        type="search"
+        placeholder="Search recipes..."
+        [ngModel]="searchInput()"
+        (ngModelChange)="onSearchInputChange($event)"
+      />
+      <button type="submit" class="btn btn--primary">Search</button>
+    </form>
 
-<div class="filter-box">
-  <label for="tag">Filter by Tag:</label>
+    <div class="filters">
+      <div class="filter-field">
+        <label for="tag-filter">Tag</label>
+        <select
+          id="tag-filter"
+          [ngModel]="selectedTag()"
+          (ngModelChange)="onTagChange($event)"
+        >
+          <option value="">All tags</option>
+          @for (tag of tags(); track tag) {
+            <option [value]="tag">{{ tag }}</option>
+          }
+        </select>
+      </div>
 
-  <select id="tag" [(ngModel)]="selectedTag" (change)="filterByTag()">
-    <option value="">All Tags</option>
+      <div class="filter-field">
+        <label for="meal-type-filter">Meal type</label>
+        <select
+          id="meal-type-filter"
+          [ngModel]="selectedMealType()"
+          (ngModelChange)="onMealTypeChange($event)"
+        >
+          <option value="">All meal types</option>
+          @for (type of mealTypes; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+      </div>
 
-    @for (tag of tags; track tag) {
-      <option [value]="tag">{{ tag }}</option>
-    }
-  </select>
-</div>
+      @if (hasActiveFilter()) {
+        <button type="button" class="btn btn--ghost" (click)="clearFilters()">
+          Clear filters
+        </button>
+      }
+    </div>
+  </section>
 
-<div class="filter-box">
-  <label for="mealType">Filter by Meal Type:</label>
+  @if (loading()) {
+    <app-loading-state message="Loading recipes..." />
+  } @else if (error(); as errorMessage) {
+    <app-error-state [message]="errorMessage" (retry)="retry()" />
+  } @else if (recipes().length === 0) {
+    <div class="state-message" role="status" aria-live="polite">
+      <p>No recipes found.</p>
+      @if (hasActiveFilter()) {
+        <button type="button" class="btn btn--ghost" (click)="clearFilters()">
+          Reset filters
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="results-summary" aria-live="polite">
+      Showing {{ recipes().length }} of {{ total() }} recipes
+    </p>
 
-  <select id="mealType" [(ngModel)]="selectedMealType" (change)="filterByMealType()">
-    <option value="">All Meal Types</option>
-
-    @for (type of mealTypes; track type) {
-      <option [value]="type">{{ type }}</option>
-    }
-  </select>
-</div>
-
-@if (loading()) {
-  <p>Loading recipes...</p>
-}
-
-@if (error()) {
-  <p>{{ error() }}</p>
-  <button (click)="loadRecipes()">Try Again</button>
-}
-
-@if (!loading() && !error() && recipes().length === 0) {
-  <p>No recipes found.</p>
-}
-
-@if (!loading() && !error()) {
-  <div class="recipes-container">
-    @for (recipe of recipes(); track recipe.id) {
-      <app-recipe-card [recipe]="recipe" />
-    }
-  </div>
-}
+    <div class="recipes-grid">
+      @for (recipe of recipes(); track recipe.id) {
+        <app-recipe-card [recipe]="recipe" />
+      }
+    </div>
+  }
+</section>

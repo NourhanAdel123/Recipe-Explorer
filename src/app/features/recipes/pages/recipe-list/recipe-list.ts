@@ -24,8 +24,15 @@ import {
 } from 'rxjs';
 import { ErrorState } from '../../../../shared/components/error-state/error-state';
 import { LoadingState } from '../../../../shared/components/loading-state/loading-state';
+import { Pagination } from '../../../../shared/components/pagination/pagination';
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
-import { Recipe, RecipesResponse } from '../../models/recipe.model';
+import {
+  Recipe,
+  RecipeQueryParams,
+  RecipeSortField,
+  RecipesResponse,
+  SortOrder,
+} from '../../models/recipe.model';
 import { RecipesService } from '../../services/recipes.service';
 
 type RecipeListRequest =
@@ -34,12 +41,17 @@ type RecipeListRequest =
   | { kind: 'tag'; tag: string }
   | { kind: 'mealType'; mealType: string };
 
+interface RecipeListCommand {
+  request: RecipeListRequest;
+  page: number;
+}
+
 const DEFAULT_PAGE_SIZE = 12;
 const SEARCH_DEBOUNCE_MS = 350;
 
 @Component({
   selector: 'app-recipe-list',
-  imports: [RecipeCard, LoadingState, ErrorState, FormsModule],
+  imports: [RecipeCard, LoadingState, ErrorState, Pagination, FormsModule],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,10 +59,12 @@ const SEARCH_DEBOUNCE_MS = 350;
 export class RecipeList implements OnInit {
   private readonly recipesService = inject(RecipesService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly request$ = new Subject<RecipeListRequest>();
+  private readonly request$ = new Subject<RecipeListCommand>();
   private readonly searchInput$ = new Subject<string>();
 
   private lastRequest: RecipeListRequest = { kind: 'all' };
+
+  readonly pageSize = DEFAULT_PAGE_SIZE;
 
   readonly mealTypes = [
     'Breakfast',
@@ -63,8 +77,17 @@ export class RecipeList implements OnInit {
     'Beverage',
   ] as const;
 
+  readonly sortOptions: readonly { value: RecipeSortField; label: string }[] = [
+    { value: 'name', label: 'Name' },
+    { value: 'rating', label: 'Rating' },
+    { value: 'prepTimeMinutes', label: 'Prep time' },
+    { value: 'cookTimeMinutes', label: 'Cook time' },
+    { value: 'caloriesPerServing', label: 'Calories' },
+  ];
+
   readonly recipes = signal<Recipe[]>([]);
   readonly total = signal(0);
+  readonly currentPage = signal(1);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly tags = signal<string[]>([]);
@@ -72,10 +95,18 @@ export class RecipeList implements OnInit {
   readonly activeQuery = signal('');
   readonly selectedTag = signal('');
   readonly selectedMealType = signal('');
+  readonly sortBy = signal<RecipeSortField | ''>('');
+  readonly sortOrder = signal<SortOrder>('asc');
 
   readonly hasActiveFilter = computed(() =>
-    Boolean(this.activeQuery() || this.selectedTag() || this.selectedMealType()),
+    Boolean(this.activeQuery() || this.selectedTag() || this.selectedMealType() || this.sortBy()),
   );
+
+  readonly rangeStart = computed(() =>
+    this.recipes().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1,
+  );
+
+  readonly rangeEnd = computed(() => (this.currentPage() - 1) * this.pageSize + this.recipes().length);
 
   constructor() {
     const debouncedSearch$ = this.searchInput$.pipe(
@@ -84,21 +115,27 @@ export class RecipeList implements OnInit {
         timer(SEARCH_DEBOUNCE_MS).pipe(
           takeUntil(this.request$),
           filter(() => query !== this.activeQuery()),
-          map((): RecipeListRequest => (query ? { kind: 'search', query } : { kind: 'all' })),
+          map(
+            (): RecipeListCommand => ({
+              request: query ? { kind: 'search', query } : { kind: 'all' },
+              page: 1,
+            }),
+          ),
         ),
       ),
     );
 
     merge(this.request$, debouncedSearch$)
       .pipe(
-        tap((request) => {
+        tap(({ request, page }) => {
           this.syncStateForRequest(request);
+          this.currentPage.set(page);
           this.lastRequest = request;
           this.loading.set(true);
           this.error.set(null);
         }),
-        switchMap((request) =>
-          this.fetchRecipes(request).pipe(
+        switchMap(({ request, page }) =>
+          this.fetchRecipes(request, page).pipe(
             catchError(() => {
               this.error.set(this.getErrorMessage(request));
               this.loading.set(false);
@@ -117,7 +154,7 @@ export class RecipeList implements OnInit {
 
   ngOnInit(): void {
     this.loadTags();
-    this.dispatch({ kind: 'all' });
+    this.dispatch({ kind: 'all' }, 1);
   }
 
   onSearchInputChange(value: string): void {
@@ -127,28 +164,47 @@ export class RecipeList implements OnInit {
 
   onSearchSubmit(): void {
     const query = this.searchInput().trim();
-    this.dispatch(query ? { kind: 'search', query } : { kind: 'all' });
+    this.dispatch(query ? { kind: 'search', query } : { kind: 'all' }, 1);
   }
 
   onTagChange(tag: string): void {
-    this.dispatch(tag ? { kind: 'tag', tag } : { kind: 'all' });
+    this.dispatch(tag ? { kind: 'tag', tag } : { kind: 'all' }, 1);
   }
 
   onMealTypeChange(mealType: string): void {
-    this.dispatch(mealType ? { kind: 'mealType', mealType } : { kind: 'all' });
+    this.dispatch(mealType ? { kind: 'mealType', mealType } : { kind: 'all' }, 1);
+  }
+
+  onSortByChange(sortBy: RecipeSortField | ''): void {
+    this.sortBy.set(sortBy);
+    this.dispatch(this.lastRequest, 1);
+  }
+
+  onSortOrderChange(order: SortOrder): void {
+    this.sortOrder.set(order);
+
+    if (this.sortBy()) {
+      this.dispatch(this.lastRequest, 1);
+    }
+  }
+
+  onPageChange(page: number): void {
+    this.dispatch(this.lastRequest, page);
   }
 
   clearFilters(): void {
     this.searchInput.set('');
-    this.dispatch({ kind: 'all' });
+    this.sortBy.set('');
+    this.sortOrder.set('asc');
+    this.dispatch({ kind: 'all' }, 1);
   }
 
   retry(): void {
-    this.dispatch(this.lastRequest);
+    this.dispatch(this.lastRequest, this.currentPage());
   }
 
-  private dispatch(request: RecipeListRequest): void {
-    this.request$.next(request);
+  private dispatch(request: RecipeListRequest, page: number): void {
+    this.request$.next({ request, page });
   }
 
   private syncStateForRequest(request: RecipeListRequest): void {
@@ -178,19 +234,34 @@ export class RecipeList implements OnInit {
     }
   }
 
-  private fetchRecipes(request: RecipeListRequest): Observable<RecipesResponse> {
+  private fetchRecipes(request: RecipeListRequest, page: number): Observable<RecipesResponse> {
+    const query = this.buildQueryParams(page);
+
     switch (request.kind) {
       case 'search':
-        return this.recipesService.searchRecipes(request.query, { limit: DEFAULT_PAGE_SIZE });
+        return this.recipesService.searchRecipes(request.query, query);
       case 'tag':
-        return this.recipesService.getRecipesByTag(request.tag, { limit: DEFAULT_PAGE_SIZE });
+        return this.recipesService.getRecipesByTag(request.tag, query);
       case 'mealType':
-        return this.recipesService.getRecipesByMealType(request.mealType, {
-          limit: DEFAULT_PAGE_SIZE,
-        });
+        return this.recipesService.getRecipesByMealType(request.mealType, query);
       case 'all':
-        return this.recipesService.getRecipes({ limit: DEFAULT_PAGE_SIZE, skip: 0 });
+        return this.recipesService.getRecipes(query);
     }
+  }
+
+  private buildQueryParams(page: number): RecipeQueryParams {
+    const params: RecipeQueryParams = {
+      limit: this.pageSize,
+      skip: (page - 1) * this.pageSize,
+    };
+
+    const sortBy = this.sortBy();
+    if (sortBy) {
+      params.sortBy = sortBy;
+      params.order = this.sortOrder();
+    }
+
+    return params;
   }
 
   private getErrorMessage(request: RecipeListRequest): string {

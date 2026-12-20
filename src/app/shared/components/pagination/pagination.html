@@ -1,0 +1,49 @@
+@if (totalPages() > 1) {
+  <nav class="pagination" aria-label="Pagination">
+    <button
+      type="button"
+      class="page-btn page-btn--nav"
+      aria-label="Previous page"
+      [disabled]="disabled() || !hasPrevious()"
+      (click)="goToPage(currentPage() - 1)"
+    >
+      Previous
+    </button>
+
+    <ul class="page-list">
+      @for (item of items(); track item.kind === 'page' ? 'p-' + item.value : 'e-' + item.id) {
+        <li>
+          @if (item.kind === 'ellipsis') {
+            <span class="ellipsis" aria-hidden="true">…</span>
+          } @else {
+            <button
+              type="button"
+              class="page-btn"
+              [class.page-btn--active]="item.value === currentPage()"
+              [attr.aria-current]="item.value === currentPage() ? 'page' : null"
+              [attr.aria-label]="'Page ' + item.value"
+              [disabled]="disabled()"
+              (click)="goToPage(item.value)"
+            >
+              {{ item.value }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+
+    <span class="mobile-status" aria-live="polite">
+      Page {{ currentPage() }} of {{ totalPages() }}
+    </span>
+
+    <button
+      type="button"
+      class="page-btn page-btn--nav"
+      aria-label="Next page"
+      [disabled]="disabled() || !hasNext()"
+      (click)="goToPage(currentPage() + 1)"
+    >
+      Next
+    </button>
+  </nav>
+}

@@ -49,6 +49,29 @@
         </select>
       </div>
 
+      <div class="filter-field">
+        <label for="sort-by">Sort by</label>
+        <select id="sort-by" [ngModel]="sortBy()" (ngModelChange)="onSortByChange($event)">
+          <option value="">Default</option>
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="sort-order">Order</label>
+        <select
+          id="sort-order"
+          [disabled]="!sortBy()"
+          [ngModel]="sortOrder()"
+          (ngModelChange)="onSortOrderChange($event)"
+        >
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </div>
+
       @if (hasActiveFilter()) {
         <button type="button" class="btn btn--ghost" (click)="clearFilters()">
           Clear filters
@@ -72,7 +95,7 @@
     </div>
   } @else {
     <p class="results-summary" aria-live="polite">
-      Showing {{ recipes().length }} of {{ total() }} recipes
+      Showing {{ rangeStart() }}–{{ rangeEnd() }} of {{ total() }} recipes
     </p>
 
     <div class="recipes-grid">
@@ -80,5 +103,13 @@
         <app-recipe-card [recipe]="recipe" />
       }
     </div>
+
+    <app-pagination
+      [currentPage]="currentPage()"
+      [pageSize]="pageSize"
+      [totalItems]="total()"
+      [disabled]="loading()"
+      (pageChange)="onPageChange($event)"
+    />
   }
 </section>

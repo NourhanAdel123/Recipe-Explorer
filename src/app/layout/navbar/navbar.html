@@ -1,0 +1,25 @@
+<header class="navbar">
+  <div class="navbar__inner">
+    <a class="brand" routerLink="/" aria-label="Recipe Explorer home">
+      <span class="brand__mark" aria-hidden="true">🍳</span>
+      <span class="brand__text">Recipe Explorer</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <ul class="nav__list">
+        @for (item of navItems; track item.path) {
+          <li>
+            <a
+              class="nav__link"
+              [routerLink]="item.path"
+              routerLinkActive="nav__link--active"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+            >
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

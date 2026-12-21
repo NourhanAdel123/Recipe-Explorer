@@ -1,0 +1,12 @@
+<form class="search-form" (ngSubmit)="onSubmit()" role="search">
+  <label class="sr-only" for="recipe-search">Search recipes</label>
+  <input
+    id="recipe-search"
+    name="search"
+    type="search"
+    [placeholder]="placeholder()"
+    [ngModel]="value()"
+    (ngModelChange)="valueChange.emit($event)"
+  />
+  <button type="submit" class="btn btn--primary">Search</button>
+</form>

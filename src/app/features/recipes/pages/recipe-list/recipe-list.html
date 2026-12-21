@@ -7,109 +7,76 @@
   </header>
 
   <section class="controls" aria-label="Search and filter recipes">
-    <form class="search-form" (ngSubmit)="onSearchSubmit()" role="search">
-      <label class="sr-only" for="recipe-search">Search recipes</label>
-      <input
-        id="recipe-search"
-        name="search"
-        type="search"
-        placeholder="Search recipes..."
-        [ngModel]="searchInput()"
-        (ngModelChange)="onSearchInputChange($event)"
-      />
-      <button type="submit" class="btn btn--primary">Search</button>
-    </form>
+    <app-recipe-search
+      [value]="store.searchInput()"
+      (valueChange)="store.onSearchInputChange($event)"
+      (searchSubmit)="store.onSearchSubmit($event)"
+    />
 
-    <div class="filters">
-      <div class="filter-field">
-        <label for="tag-filter">Tag</label>
-        <select
-          id="tag-filter"
-          [ngModel]="selectedTag()"
-          (ngModelChange)="onTagChange($event)"
-        >
-          <option value="">All tags</option>
-          @for (tag of tags(); track tag) {
-            <option [value]="tag">{{ tag }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="filter-field">
-        <label for="meal-type-filter">Meal type</label>
-        <select
-          id="meal-type-filter"
-          [ngModel]="selectedMealType()"
-          (ngModelChange)="onMealTypeChange($event)"
-        >
-          <option value="">All meal types</option>
-          @for (type of mealTypes; track type) {
-            <option [value]="type">{{ type }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="filter-field">
-        <label for="sort-by">Sort by</label>
-        <select id="sort-by" [ngModel]="sortBy()" (ngModelChange)="onSortByChange($event)">
-          <option value="">Default</option>
-          @for (option of sortOptions; track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="filter-field">
-        <label for="sort-order">Order</label>
-        <select
-          id="sort-order"
-          [disabled]="!sortBy()"
-          [ngModel]="sortOrder()"
-          (ngModelChange)="onSortOrderChange($event)"
-        >
-          <option value="asc">Ascending</option>
-          <option value="desc">Descending</option>
-        </select>
-      </div>
-
-      @if (hasActiveFilter()) {
-        <button type="button" class="btn btn--ghost" (click)="clearFilters()">
-          Clear filters
-        </button>
-      }
-    </div>
+    <app-recipe-filters
+      [tags]="store.tags()"
+      [mealTypes]="store.mealTypes"
+      [cuisines]="store.cuisines()"
+      [difficulties]="store.difficulties()"
+      [sortOptions]="store.sortOptions"
+      [selectedTag]="store.selectedTag()"
+      [selectedMealType]="store.selectedMealType()"
+      [selectedCuisine]="store.selectedCuisine()"
+      [selectedDifficulty]="store.selectedDifficulty()"
+      [sortBy]="store.sortBy()"
+      [sortOrder]="store.sortOrder()"
+      [hasActiveFilter]="store.hasActiveFilter()"
+      (tagChange)="store.onTagChange($event)"
+      (mealTypeChange)="store.onMealTypeChange($event)"
+      (cuisineChange)="store.onCuisineChange($event)"
+      (difficultyChange)="store.onDifficultyChange($event)"
+      (sortByChange)="store.onSortByChange($event)"
+      (sortOrderChange)="store.onSortOrderChange($event)"
+      (clearFilters)="store.clearFilters()"
+    />
   </section>
 
-  @if (loading()) {
+  @if (store.loading()) {
     <app-loading-state message="Loading recipes..." />
-  } @else if (error(); as errorMessage) {
-    <app-error-state [message]="errorMessage" (retry)="retry()" />
-  } @else if (recipes().length === 0) {
+  } @else if (store.error(); as errorMessage) {
+    <app-error-state [message]="errorMessage" (retry)="store.retry()" />
+  } @else if (store.filteredRecipes().length === 0) {
     <div class="state-message" role="status" aria-live="polite">
-      <p>No recipes found.</p>
-      @if (hasActiveFilter()) {
-        <button type="button" class="btn btn--ghost" (click)="clearFilters()">
+      <p>
+        @if (store.hasClientFilter() && store.recipes().length > 0) {
+          No recipes match the selected cuisine or difficulty on this page.
+        } @else {
+          No recipes found.
+        }
+      </p>
+      @if (store.hasActiveFilter()) {
+        <button type="button" class="btn btn--ghost" (click)="store.clearFilters()">
           Reset filters
         </button>
       }
     </div>
   } @else {
     <p class="results-summary" aria-live="polite">
-      Showing {{ rangeStart() }}–{{ rangeEnd() }} of {{ total() }} recipes
+      @if (store.hasClientFilter()) {
+        Showing {{ store.filteredRecipes().length }} of {{ store.recipes().length }} recipes on this
+        page (filtered)
+      } @else {
+        Showing {{ store.rangeStart() }}–{{ store.rangeEnd() }} of {{ store.total() }} recipes
+      }
     </p>
 
     <div class="recipes-grid">
-      @for (recipe of recipes(); track recipe.id) {
+      @for (recipe of store.filteredRecipes(); track recipe.id) {
         <app-recipe-card [recipe]="recipe" />
       }
     </div>
 
     <app-pagination
-      [currentPage]="currentPage()"
-      [pageSize]="pageSize"
-      [totalItems]="total()"
-      [disabled]="loading()"
-      (pageChange)="onPageChange($event)"
+      [currentPage]="store.currentPage()"
+      [pageSize]="store.pageSize"
+      [totalItems]="store.total()"
+      [disabled]="store.loading()"
+      (pageChange)="store.onPageChange($event)"
     />
   }
 </section>

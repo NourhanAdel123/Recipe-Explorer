@@ -7,6 +7,11 @@ export type RecipeSortField =
   | 'cookTimeMinutes'
   | 'caloriesPerServing';
 
+export interface SortOption {
+  value: RecipeSortField;
+  label: string;
+}
+
 export interface Recipe {
   id: number;
   name: string;

@@ -1,0 +1,84 @@
+<div class="filters">
+  <div class="filter-field">
+    <label for="tag-filter">Tag</label>
+    <select id="tag-filter" [ngModel]="selectedTag()" (ngModelChange)="tagChange.emit($event)">
+      <option value="">All tags</option>
+      @for (tag of tags(); track tag) {
+        <option [value]="tag">{{ tag }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-field">
+    <label for="meal-type-filter">Meal type</label>
+    <select
+      id="meal-type-filter"
+      [ngModel]="selectedMealType()"
+      (ngModelChange)="mealTypeChange.emit($event)"
+    >
+      <option value="">All meal types</option>
+      @for (type of mealTypes(); track type) {
+        <option [value]="type">{{ type }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-field">
+    <label for="cuisine-filter">Cuisine</label>
+    <select
+      id="cuisine-filter"
+      [disabled]="cuisines().length === 0"
+      [ngModel]="selectedCuisine()"
+      (ngModelChange)="cuisineChange.emit($event)"
+    >
+      <option value="">All cuisines</option>
+      @for (cuisine of cuisines(); track cuisine) {
+        <option [value]="cuisine">{{ cuisine }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-field">
+    <label for="difficulty-filter">Difficulty</label>
+    <select
+      id="difficulty-filter"
+      [disabled]="difficulties().length === 0"
+      [ngModel]="selectedDifficulty()"
+      (ngModelChange)="difficultyChange.emit($event)"
+    >
+      <option value="">All difficulties</option>
+      @for (difficulty of difficulties(); track difficulty) {
+        <option [value]="difficulty">{{ difficulty }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-field">
+    <label for="sort-by">Sort by</label>
+    <select id="sort-by" [ngModel]="sortBy()" (ngModelChange)="sortByChange.emit($event)">
+      <option value="">Default</option>
+      @for (option of sortOptions(); track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-field">
+    <label for="sort-order">Order</label>
+    <select
+      id="sort-order"
+      [disabled]="!sortBy()"
+      [ngModel]="sortOrder()"
+      (ngModelChange)="sortOrderChange.emit($event)"
+    >
+      <option value="asc">Ascending</option>
+      <option value="desc">Descending</option>
+    </select>
+  </div>
+
+  @if (hasActiveFilter()) {
+    <button type="button" class="btn btn--ghost" (click)="clearFilters.emit()">
+      Clear filters
+    </button>
+  }
+</div>

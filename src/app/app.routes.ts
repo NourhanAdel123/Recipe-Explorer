@@ -8,6 +8,12 @@ export const routes: Routes = [
     title: 'Recipe Explorer',
   },
   {
+    path: 'recipes/:id',
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-details/recipe-details').then((m) => m.RecipeDetails),
+    title: 'Recipe Details · Recipe Explorer',
+  },
+  {
     path: '**',
     redirectTo: '',
   },

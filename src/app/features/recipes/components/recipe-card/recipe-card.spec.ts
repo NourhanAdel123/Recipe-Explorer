@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Recipe } from '../../models/recipe.model';
 import { RecipeCard } from './recipe-card';
 
@@ -19,6 +20,7 @@ describe('RecipeCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RecipeCard],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RecipeCard);
@@ -31,13 +33,15 @@ describe('RecipeCard', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render recipe details', () => {
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+  it('should render recipe details and link to details page', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const text = el.textContent ?? '';
     expect(text).toContain('Classic Margherita Pizza');
     expect(text).toContain('Italian');
     expect(text).toContain('Easy');
     expect(text).toContain('4.6');
     expect(text).toContain('20 min prep');
+    expect(el.querySelector('a')?.getAttribute('href')).toBe('/recipes/1');
   });
 
   it('should render placeholder when optional image is missing', async () => {

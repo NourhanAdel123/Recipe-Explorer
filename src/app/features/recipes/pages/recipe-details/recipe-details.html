@@ -1,0 +1,125 @@
+<section class="page">
+  <a class="back-link" routerLink="/">← Back to recipes</a>
+
+  @if (store.loading()) {
+    <app-loading-state message="Loading recipe details..." />
+  } @else if (store.error(); as errorMessage) {
+    <app-error-state
+      [message]="errorMessage"
+      [showRetry]="errorMessage !== 'Invalid recipe ID.'"
+      (retry)="store.retry()"
+    />
+  } @else if (store.recipe(); as recipe) {
+    <article class="details">
+      <header class="hero">
+        <div class="hero__media">
+          @if (recipe.image; as image) {
+            <img [src]="image" [alt]="recipe.name" />
+          } @else {
+            <div class="image-placeholder" aria-hidden="true">No image available</div>
+          }
+        </div>
+
+        <div class="hero__content">
+          <div class="eyebrow">
+            @if (recipe.cuisine; as cuisine) {
+              <span class="cuisine">{{ cuisine }}</span>
+            }
+            @if (recipe.difficulty; as difficulty) {
+              <span class="badge" [class]="store.difficultyClass()">{{ difficulty }}</span>
+            }
+          </div>
+
+          <h1>{{ recipe.name }}</h1>
+
+          @if (recipe.rating !== undefined) {
+            <p class="rating" [attr.aria-label]="'Rated ' + recipe.rating + ' out of 5'">
+              <span aria-hidden="true">★</span>
+              <strong>{{ recipe.rating }}</strong>
+              @if (recipe.reviewCount !== undefined) {
+                <span class="review-count">({{ recipe.reviewCount }} reviews)</span>
+              }
+            </p>
+          }
+
+          <dl class="stats">
+            @if (recipe.prepTimeMinutes !== undefined) {
+              <div class="stat">
+                <dt>Prep time</dt>
+                <dd>{{ recipe.prepTimeMinutes }} min</dd>
+              </div>
+            }
+            @if (recipe.cookTimeMinutes !== undefined) {
+              <div class="stat">
+                <dt>Cook time</dt>
+                <dd>{{ recipe.cookTimeMinutes }} min</dd>
+              </div>
+            }
+            @if (store.totalTimeMinutes(); as totalTime) {
+              <div class="stat">
+                <dt>Total time</dt>
+                <dd>{{ totalTime }} min</dd>
+              </div>
+            }
+            @if (recipe.servings !== undefined) {
+              <div class="stat">
+                <dt>Servings</dt>
+                <dd>{{ recipe.servings }}</dd>
+              </div>
+            }
+            @if (recipe.caloriesPerServing !== undefined) {
+              <div class="stat">
+                <dt>Calories</dt>
+                <dd>{{ recipe.caloriesPerServing }} kcal / serving</dd>
+              </div>
+            }
+          </dl>
+
+          @if (recipe.mealType?.length) {
+            <div class="chip-group" aria-label="Meal types">
+              @for (type of recipe.mealType; track type) {
+                <span class="chip chip--meal">{{ type }}</span>
+              }
+            </div>
+          }
+
+          @if (recipe.tags?.length) {
+            <div class="chip-group" aria-label="Tags">
+              @for (tag of recipe.tags; track tag) {
+                <span class="chip">#{{ tag }}</span>
+              }
+            </div>
+          }
+        </div>
+      </header>
+
+      <div class="body-grid">
+        <section class="panel" aria-labelledby="ingredients-heading">
+          <h2 id="ingredients-heading">Ingredients</h2>
+          @if (recipe.ingredients?.length) {
+            <ul class="ingredients-list">
+              @for (ingredient of recipe.ingredients; track ingredient) {
+                <li>{{ ingredient }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="empty-note">No ingredients listed.</p>
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="instructions-heading">
+          <h2 id="instructions-heading">Instructions</h2>
+          @if (recipe.instructions?.length) {
+            <ol class="instructions-list">
+              @for (step of recipe.instructions; track $index) {
+                <li>{{ step }}</li>
+              }
+            </ol>
+          } @else {
+            <p class="empty-note">No cooking instructions listed.</p>
+          }
+        </section>
+      </div>
+    </article>
+  }
+</section>

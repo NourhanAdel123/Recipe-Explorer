@@ -1,33 +1,39 @@
-<article class="recipe-card">
-  <div class="media">
-    @if (recipe().image; as image) {
-      <img [src]="image" [alt]="recipe().name" loading="lazy" decoding="async" />
-    } @else {
-      <div class="image-placeholder" aria-hidden="true">No image</div>
-    }
-
-    @if (recipe().difficulty; as difficulty) {
-      <span class="badge" [class]="difficultyClass()">{{ difficulty }}</span>
-    }
-  </div>
-
-  <div class="content">
-    <h2 class="title">{{ recipe().name }}</h2>
-
-    @if (recipe().cuisine; as cuisine) {
-      <p class="cuisine">{{ cuisine }}</p>
-    }
-
-    <div class="meta">
-      @if (recipe().rating !== undefined) {
-        <span class="rating" [attr.aria-label]="'Rated ' + recipe().rating + ' out of 5'">
-          <span aria-hidden="true">★</span> {{ recipe().rating }}
-        </span>
+<a
+  class="card-link"
+  [routerLink]="['/recipes', recipe().id]"
+  [attr.aria-label]="'View recipe: ' + recipe().name"
+>
+  <article class="recipe-card">
+    <div class="media">
+      @if (recipe().image; as image) {
+        <img [src]="image" [alt]="recipe().name" loading="lazy" decoding="async" />
+      } @else {
+        <div class="image-placeholder" aria-hidden="true">No image</div>
       }
 
-      @if (recipe().prepTimeMinutes !== undefined) {
-        <span class="prep-time">{{ recipe().prepTimeMinutes }} min prep</span>
+      @if (recipe().difficulty; as difficulty) {
+        <span class="badge" [class]="difficultyClass()">{{ difficulty }}</span>
       }
     </div>
-  </div>
-</article>
+
+    <div class="content">
+      <h2 class="title">{{ recipe().name }}</h2>
+
+      @if (recipe().cuisine; as cuisine) {
+        <p class="cuisine">{{ cuisine }}</p>
+      }
+
+      <div class="meta">
+        @if (recipe().rating !== undefined) {
+          <span class="rating" [attr.aria-label]="'Rated ' + recipe().rating + ' out of 5'">
+            <span aria-hidden="true">★</span> {{ recipe().rating }}
+          </span>
+        }
+
+        @if (recipe().prepTimeMinutes !== undefined) {
+          <span class="prep-time">{{ recipe().prepTimeMinutes }} min prep</span>
+        }
+      </div>
+    </div>
+  </article>
+</a>

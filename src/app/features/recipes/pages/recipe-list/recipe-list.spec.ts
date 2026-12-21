@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { RecipesService } from '../../services/recipes.service';
@@ -35,7 +36,7 @@ describe('RecipeList', () => {
 
     await TestBed.configureTestingModule({
       imports: [RecipeList],
-      providers: [{ provide: RecipesService, useValue: recipesServiceMock }],
+      providers: [provideRouter([]), { provide: RecipesService, useValue: recipesServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RecipeList);

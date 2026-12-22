@@ -6,7 +6,10 @@
   } @else if (store.error(); as errorMessage) {
     <app-error-state
       [message]="errorMessage"
-      [showRetry]="errorMessage !== 'Invalid recipe ID.'"
+      [showRetry]="
+        errorMessage !== 'Invalid recipe ID.' &&
+        errorMessage !== 'This recipe was deleted during this session.'
+      "
       (retry)="store.retry()"
     />
   } @else if (store.recipe(); as recipe) {
@@ -90,6 +93,17 @@
               }
             </div>
           }
+
+          <div class="actions">
+            <button
+              type="button"
+              class="btn btn--danger"
+              [disabled]="store.deleting()"
+              (click)="store.openDeleteDialog()"
+            >
+              Delete recipe
+            </button>
+          </div>
         </div>
       </header>
 
@@ -121,5 +135,15 @@
         </section>
       </div>
     </article>
+
+    <app-confirm-dialog
+      [open]="store.deleteDialogOpen()"
+      title="Delete recipe"
+      [message]="'Delete ' + recipe.name + '? This removes it for the current session.'"
+      confirmLabel="Delete"
+      [busy]="store.deleting()"
+      (confirm)="store.confirmDelete()"
+      (cancel)="store.closeDeleteDialog()"
+    />
   }
 </section>

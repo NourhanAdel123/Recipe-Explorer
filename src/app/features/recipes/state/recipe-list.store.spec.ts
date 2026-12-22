@@ -3,6 +3,7 @@ import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { RecipesService } from '../services/recipes.service';
 import { RecipeListStore } from './recipe-list.store';
+import { RecipeSessionStore } from './recipe-session.store';
 
 describe('RecipeListStore', () => {
   let store: RecipeListStore;
@@ -259,5 +260,22 @@ describe('RecipeListStore', () => {
 
     expect(store.selectedCuisine()).toBe('');
     expect(store.selectedDifficulty()).toBe('');
+  });
+
+  it('should apply session-added, updated, and deleted recipes to page 1', () => {
+    const sessionStore = TestBed.inject(RecipeSessionStore);
+    sessionStore.add({ id: 51, name: 'Homemade Ramen' });
+    sessionStore.update({ id: 1, name: 'Updated Pasta' });
+
+    store.init();
+
+    expect(store.recipes().map((r) => r.name)).toEqual(['Homemade Ramen', 'Updated Pasta']);
+    expect(store.total()).toBe(51);
+
+    sessionStore.remove(1);
+    store.init();
+
+    expect(store.recipes().map((r) => r.name)).toEqual(['Homemade Ramen']);
+    expect(store.total()).toBe(50);
   });
 });

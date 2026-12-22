@@ -1,12 +1,18 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { catchError, EMPTY, Subject, switchMap, tap } from 'rxjs';
+import { ToastService } from '../../../shared/services/toast.service';
 import { Recipe } from '../models/recipe.model';
 import { RecipesService } from '../services/recipes.service';
+import { RecipeSessionStore } from './recipe-session.store';
 
 @Injectable()
 export class RecipeDetailsStore {
   private readonly recipesService = inject(RecipesService);
+  private readonly sessionStore = inject(RecipeSessionStore);
+  private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly loadId$ = new Subject<number>();
 
@@ -15,6 +21,8 @@ export class RecipeDetailsStore {
   readonly recipe = signal<Recipe | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly deleteDialogOpen = signal(false);
+  readonly deleting = signal(false);
 
   readonly totalTimeMinutes = computed(() => {
     const current = this.recipe();
@@ -58,7 +66,7 @@ export class RecipeDetailsStore {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((recipe) => {
-        this.recipe.set(recipe);
+        this.recipe.set(this.sessionStore.applyToRecipe(recipe));
         this.loading.set(false);
       });
   }
@@ -73,6 +81,23 @@ export class RecipeDetailsStore {
       return;
     }
 
+    if (this.sessionStore.isDeleted(id)) {
+      this.lastId = null;
+      this.recipe.set(null);
+      this.loading.set(false);
+      this.error.set('This recipe was deleted during this session.');
+      return;
+    }
+
+    const addedRecipe = this.sessionStore.getAddedById(id);
+    if (addedRecipe) {
+      this.lastId = id;
+      this.loading.set(false);
+      this.error.set(null);
+      this.recipe.set(addedRecipe);
+      return;
+    }
+
     this.loadId$.next(id);
   }
 
@@ -80,5 +105,53 @@ export class RecipeDetailsStore {
     if (this.lastId !== null) {
       this.loadId$.next(this.lastId);
     }
+  }
+
+  openDeleteDialog(): void {
+    if (!this.recipe() || this.deleting()) {
+      return;
+    }
+    this.deleteDialogOpen.set(true);
+  }
+
+  closeDeleteDialog(): void {
+    if (this.deleting()) {
+      return;
+    }
+    this.deleteDialogOpen.set(false);
+  }
+
+  confirmDelete(): void {
+    const current = this.recipe();
+    if (!current || this.deleting()) {
+      return;
+    }
+
+    if (this.sessionStore.getAddedById(current.id)) {
+      this.sessionStore.remove(current.id);
+      this.deleteDialogOpen.set(false);
+      this.toastService.success(`"${current.name}" deleted successfully.`);
+      void this.router.navigateByUrl('/');
+      return;
+    }
+
+    this.deleting.set(true);
+    this.recipesService
+      .deleteRecipe(current.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.sessionStore.remove(current.id);
+          this.deleting.set(false);
+          this.deleteDialogOpen.set(false);
+          this.toastService.success(`"${current.name}" deleted successfully.`);
+          void this.router.navigateByUrl('/');
+        },
+        error: () => {
+          this.deleting.set(false);
+          this.deleteDialogOpen.set(false);
+          this.toastService.error('Failed to delete recipe. Please try again.');
+        },
+      });
   }
 }

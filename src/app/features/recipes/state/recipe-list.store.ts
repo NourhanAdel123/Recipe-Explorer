@@ -28,6 +28,7 @@ import {
   SortOrder,
 } from '../models/recipe.model';
 import { RecipesService } from '../services/recipes.service';
+import { RecipeSessionStore } from './recipe-session.store';
 
 type RecipeListRequest =
   | { kind: 'all' }
@@ -43,6 +44,7 @@ interface RecipeListCommand {
 @Injectable()
 export class RecipeListStore {
   private readonly recipesService = inject(RecipesService);
+  private readonly sessionStore = inject(RecipeSessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly request$ = new Subject<RecipeListCommand>();
   private readonly searchInput$ = new Subject<string>();
@@ -157,8 +159,17 @@ export class RecipeListStore {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((response) => {
-        this.recipes.set(response.recipes);
-        this.total.set(response.total);
+        const includeAdded = this.lastRequest.kind === 'all' && this.currentPage() === 1;
+        this.recipes.set(this.sessionStore.applyToList(response.recipes, includeAdded));
+
+        const adjustedTotal =
+          this.lastRequest.kind === 'all'
+            ? Math.max(
+                0,
+                response.total + this.sessionStore.addedCount() - this.sessionStore.deletedCount(),
+              )
+            : response.total;
+        this.total.set(adjustedTotal);
         this.loading.set(false);
       });
   }

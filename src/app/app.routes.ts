@@ -8,6 +8,18 @@ export const routes: Routes = [
     title: 'Recipe Explorer',
   },
   {
+    path: 'recipes/new',
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-form/recipe-form').then((m) => m.RecipeForm),
+    title: 'Add Recipe · Recipe Explorer',
+  },
+  {
+    path: 'recipes/:id/edit',
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-form/recipe-form').then((m) => m.RecipeForm),
+    title: 'Edit Recipe · Recipe Explorer',
+  },
+  {
     path: 'recipes/:id',
     loadComponent: () =>
       import('./features/recipes/pages/recipe-details/recipe-details').then((m) => m.RecipeDetails),

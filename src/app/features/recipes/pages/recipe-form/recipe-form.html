@@ -1,0 +1,157 @@
+<section class="page">
+  <a class="back-link" [routerLink]="backLink()">
+    {{ isEditMode() ? '← Back to recipe' : '← Back to recipes' }}
+  </a>
+
+  <header class="page-header">
+    <h1>{{ pageTitle() }}</h1>
+    <p class="subtitle">
+      Changes are sent to DummyJSON as simulated requests and kept for this browser session.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <app-loading-state message="Loading recipe..." />
+  } @else if (loadError(); as errorMessage) {
+    <app-error-state
+      [message]="errorMessage"
+      [showRetry]="
+        errorMessage !== 'Invalid recipe ID.' &&
+        errorMessage !== 'This recipe was deleted during this session.'
+      "
+      (retry)="retryLoad()"
+    />
+  } @else {
+    <form class="recipe-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="field-grid">
+        <div class="field field--full">
+          <label for="recipe-name">Recipe name *</label>
+          <input id="recipe-name" type="text" formControlName="name" placeholder="e.g. Lemon Pasta" />
+          @if (hasError('name')) {
+            <p class="field-error">Please enter a recipe name (at least 2 characters).</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="recipe-cuisine">Cuisine *</label>
+          <input
+            id="recipe-cuisine"
+            type="text"
+            formControlName="cuisine"
+            placeholder="e.g. Italian"
+          />
+          @if (hasError('cuisine')) {
+            <p class="field-error">Please enter a cuisine.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="recipe-difficulty">Difficulty *</label>
+          <select id="recipe-difficulty" formControlName="difficulty">
+            @for (level of difficulties; track level) {
+              <option [value]="level">{{ level }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="recipe-prep">Prep time (min) *</label>
+          <input id="recipe-prep" type="number" min="1" formControlName="prepTimeMinutes" />
+          @if (hasError('prepTimeMinutes')) {
+            <p class="field-error">Prep time must be at least 1 minute.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="recipe-cook">Cook time (min) *</label>
+          <input id="recipe-cook" type="number" min="0" formControlName="cookTimeMinutes" />
+          @if (hasError('cookTimeMinutes')) {
+            <p class="field-error">Cook time must be 0 or more.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="recipe-servings">Servings *</label>
+          <input id="recipe-servings" type="number" min="1" formControlName="servings" />
+          @if (hasError('servings')) {
+            <p class="field-error">Servings must be at least 1.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="recipe-calories">Calories per serving</label>
+          <input id="recipe-calories" type="number" min="0" formControlName="caloriesPerServing" />
+        </div>
+
+        <div class="field field--full">
+          <label for="recipe-image">Image URL (optional)</label>
+          <input
+            id="recipe-image"
+            type="url"
+            formControlName="image"
+            placeholder="https://example.com/recipe.jpg"
+          />
+        </div>
+
+        <div class="field field--full">
+          <label for="recipe-tags">Tags (comma-separated)</label>
+          <input
+            id="recipe-tags"
+            type="text"
+            formControlName="tagsText"
+            placeholder="Quick, Pasta, Vegetarian"
+          />
+        </div>
+
+        <fieldset class="field field--full meal-types">
+          <legend>Meal types</legend>
+          <div class="checkbox-grid">
+            @for (type of mealTypes; track type) {
+              <label class="checkbox-item">
+                <input
+                  type="checkbox"
+                  [checked]="isMealTypeSelected(type)"
+                  (change)="toggleMealType(type, $any($event.target).checked)"
+                />
+                <span>{{ type }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <div class="field field--full">
+          <label for="recipe-ingredients">Ingredients (one per line) *</label>
+          <textarea
+            id="recipe-ingredients"
+            rows="5"
+            formControlName="ingredientsText"
+            placeholder="200g spaghetti&#10;2 cloves garlic&#10;1 lemon"
+          ></textarea>
+          @if (hasError('ingredientsText')) {
+            <p class="field-error">Please add at least one ingredient.</p>
+          }
+        </div>
+
+        <div class="field field--full">
+          <label for="recipe-instructions">Instructions (one step per line) *</label>
+          <textarea
+            id="recipe-instructions"
+            rows="6"
+            formControlName="instructionsText"
+            placeholder="Boil salted water&#10;Cook pasta until al dente&#10;Toss with lemon and garlic"
+          ></textarea>
+          @if (hasError('instructionsText')) {
+            <p class="field-error">Please add at least one instruction step.</p>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn--ghost" [routerLink]="backLink()">Cancel</a>
+        <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+          {{ submitting() ? 'Saving...' : isEditMode() ? 'Save changes' : 'Create recipe' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

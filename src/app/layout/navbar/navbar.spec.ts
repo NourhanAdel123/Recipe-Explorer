@@ -22,6 +22,9 @@ describe('Navbar', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.brand')?.textContent).toContain('Recipe Explorer');
     expect(el.querySelector('nav[aria-label="Primary navigation"]')).not.toBeNull();
-    expect(el.querySelector('.nav__link')?.textContent?.trim()).toBe('Recipes');
+    const links = Array.from(el.querySelectorAll('.nav__link')).map((link) =>
+      link.textContent?.trim(),
+    );
+    expect(links).toEqual(['Recipes', 'Add Recipe']);
   });
 });

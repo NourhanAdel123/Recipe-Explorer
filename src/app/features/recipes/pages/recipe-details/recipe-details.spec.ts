@@ -62,6 +62,7 @@ describe('RecipeDetails', () => {
     expect(text).toContain('Pizza dough');
     expect(text).toContain('Bake for 15 minutes');
     expect(el.querySelector('.back-link')?.getAttribute('href')).toBe('/');
+    expect(el.querySelector('.actions a')?.getAttribute('href')).toBe('/recipes/1/edit');
     expect(el.querySelector('.actions button')?.textContent).toContain('Delete recipe');
   });
 });

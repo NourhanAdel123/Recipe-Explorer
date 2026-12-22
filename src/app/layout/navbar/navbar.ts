@@ -17,5 +17,6 @@ export interface NavItem {
 export class Navbar {
   readonly navItems: readonly NavItem[] = [
     { label: 'Recipes', path: '/', exact: true },
+    { label: 'Add Recipe', path: '/recipes/new' },
   ];
 }

@@ -16,12 +16,13 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render navbar, router outlet, and footer', async () => {
+  it('should render navbar, router outlet, footer, and toast container', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-navbar')).not.toBeNull();
     expect(compiled.querySelector('main router-outlet')).not.toBeNull();
     expect(compiled.querySelector('app-footer')).not.toBeNull();
+    expect(compiled.querySelector('app-toast-container')).not.toBeNull();
   });
 });

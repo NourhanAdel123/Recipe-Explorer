@@ -1,0 +1,19 @@
+<div class="toast-region" aria-live="polite" aria-atomic="false">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div
+      class="toast"
+      [class]="'toast toast--' + toast.variant"
+      [attr.role]="toast.variant === 'error' ? 'alert' : 'status'"
+    >
+      <p class="toast__message">{{ toast.message }}</p>
+      <button
+        type="button"
+        class="toast__close"
+        aria-label="Dismiss notification"
+        (click)="toastService.dismiss(toast.id)"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>

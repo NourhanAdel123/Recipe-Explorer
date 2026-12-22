@@ -1,0 +1,24 @@
+@if (open()) {
+  <div class="dialog-backdrop" (click)="onBackdropClick()">
+    <div
+      class="dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-dialog-title"
+      aria-describedby="confirm-dialog-description"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="confirm-dialog-title" class="dialog__title">{{ title() }}</h2>
+      <p id="confirm-dialog-description" class="dialog__message">{{ message() }}</p>
+
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" [disabled]="busy()" (click)="cancel.emit()">
+          {{ cancelLabel() }}
+        </button>
+        <button type="button" class="btn btn--danger" [disabled]="busy()" (click)="confirm.emit()">
+          {{ busy() ? 'Working...' : confirmLabel() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

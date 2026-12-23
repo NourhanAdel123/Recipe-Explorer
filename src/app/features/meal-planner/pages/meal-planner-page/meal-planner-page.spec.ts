@@ -24,8 +24,8 @@ describe('MealPlannerPage', () => {
             getRecipes: vi.fn().mockReturnValue(
               of({
                 recipes: [
-                  { id: 1, name: 'Avocado Toast', ingredients: ['Bread', 'Avocado'] },
                   { id: 2, name: 'Pasta', ingredients: ['Spaghetti'] },
+                  { id: 1, name: 'Avocado Toast', ingredients: ['Bread', 'Avocado'] },
                 ],
                 total: 2,
                 skip: 0,
@@ -54,6 +54,14 @@ describe('MealPlannerPage', () => {
     expect(el.querySelectorAll('.meal-cell').length).toBe(28);
     expect(el.textContent).toContain('0 meals planned');
     expect(el.querySelector('.grocery-empty')).not.toBeNull();
+  });
+
+  it('should sort recipes alphabetically in the meal dropdown list', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const options = Array.from(
+      el.querySelectorAll('#select-Monday-Breakfast option'),
+    ).map((option) => option.textContent?.trim());
+    expect(options).toEqual(['+ Assign', 'Avocado Toast', 'Pasta']);
   });
 
   it('should assign and remove a recipe for a day and slot and update grocery list', async () => {

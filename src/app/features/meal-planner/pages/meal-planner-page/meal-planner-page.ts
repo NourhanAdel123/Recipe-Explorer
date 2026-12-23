@@ -37,7 +37,11 @@ export class MealPlannerPage implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          this.availableRecipes.set(this.sessionStore.applyToList(response.recipes, true));
+          const merged = this.sessionStore.applyToList(response.recipes, true);
+          const sorted = [...merged].sort((a, b) =>
+            a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+          );
+          this.availableRecipes.set(sorted);
           this.loadingRecipes.set(false);
         },
         error: () => {

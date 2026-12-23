@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { ToastService } from '../../../shared/services/toast.service';
+import { MealPlannerService } from '../../meal-planner/services/meal-planner.service';
 import { RecipesService } from '../services/recipes.service';
 import { RecipeDetailsStore } from './recipe-details.store';
 import { RecipeSessionStore } from './recipe-session.store';
@@ -57,6 +58,7 @@ describe('RecipeDetailsStore', () => {
 
   afterEach(() => {
     toastService.clear();
+    localStorage.clear();
   });
 
   it('should load recipe by valid id and compute total time', () => {
@@ -146,5 +148,25 @@ describe('RecipeDetailsStore', () => {
     expect(store.deleting()).toBe(false);
     expect(store.deleteDialogOpen()).toBe(false);
     expect(toastService.toasts().some((t) => t.variant === 'error')).toBe(true);
+  });
+
+  it('should require both day and slot before adding a recipe to the meal plan', () => {
+    localStorage.clear();
+    const mealPlanner = TestBed.inject(MealPlannerService);
+    store.loadByParam('1');
+
+    expect(store.canAddToMealPlan()).toBe(false);
+    store.addToMealPlan();
+    expect(mealPlanner.plannedCount()).toBe(0);
+
+    store.onSelectedDayChange('Tuesday');
+    expect(store.canAddToMealPlan()).toBe(false);
+
+    store.onSelectedSlotChange('Lunch');
+    expect(store.canAddToMealPlan()).toBe(true);
+
+    store.addToMealPlan();
+    expect(mealPlanner.getMeal('Tuesday', 'Lunch')?.name).toBe('Classic Margherita Pizza');
+    expect(toastService.toasts().some((t) => t.variant === 'success')).toBe(true);
   });
 });

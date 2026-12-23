@@ -1,0 +1,148 @@
+<section class="page">
+  <header class="planner-hero">
+    <div class="planner-hero__visual" aria-hidden="true">
+      <img src="/meal-planner-banner.jpg" alt="" />
+    </div>
+
+    <div class="planner-hero__content">
+      <h1 class="planner-hero__title">Weekly<br />Meal Planner</h1>
+      <p class="planner-hero__motto">
+        <span class="motto-rule" aria-hidden="true"></span>
+        <span>GOOD FOOD · HAPPY MOOD</span>
+        <span class="motto-rule" aria-hidden="true"></span>
+      </p>
+
+      <div class="planner-hero__meta">
+        <span class="count-pill" aria-live="polite">
+          {{ mealPlanner.plannedCount() }}
+          {{ mealPlanner.plannedCount() === 1 ? 'meal planned' : 'meals planned' }}
+        </span>
+
+        @if (mealPlanner.plannedCount() > 0) {
+          <button type="button" class="btn btn--ghost clear-btn" (click)="openClearDialog()">
+            Clear week
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="planner-board">
+    <div class="schedule" role="region" aria-label="Weekly meal schedule">
+      <div class="matrix-head" aria-hidden="true">
+        <div class="matrix-corner"></div>
+        @for (slot of slots; track slot) {
+          <div class="slot-pill" [class]="'slot-pill--' + slot.toLowerCase()">{{ slot }}</div>
+        }
+      </div>
+
+      @for (day of days; track day) {
+        @let dayMeals = mealPlanner.plan()[day];
+        <section class="day-row" [attr.aria-label]="day + ' meals'">
+          <h2 class="day-pill">
+            <span>{{ day }}</span>
+            <span class="day-pill__heart" aria-hidden="true">♥</span>
+          </h2>
+
+          @for (slot of slots; track slot) {
+            @let meal = dayMeals?.[slot];
+            <div class="meal-cell">
+              <span class="meal-cell__slot">{{ slot }}</span>
+
+              @if (meal) {
+                <div class="meal-item">
+                  <a class="meal-item__link" [routerLink]="['/recipes', meal.id]">
+                    @if (meal.image; as image) {
+                      <img [src]="image" [alt]="meal.name" loading="lazy" decoding="async" />
+                    }
+                    <span class="meal-item__name">{{ meal.name }}</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="meal-item__remove"
+                    [attr.aria-label]="'Remove ' + meal.name + ' from ' + day + ' ' + slot"
+                    (click)="onRemove(day, slot)"
+                  >
+                    ×
+                  </button>
+                </div>
+              } @else {
+                <p class="meal-cell__empty">No meal</p>
+              }
+
+              <label class="sr-only" [for]="'select-' + day + '-' + slot">
+                {{ meal ? 'Change ' + slot + ' for ' + day : 'Assign ' + slot + ' for ' + day }}
+              </label>
+              <select
+                class="meal-select"
+                [id]="'select-' + day + '-' + slot"
+                [disabled]="loadingRecipes() || availableRecipes().length === 0"
+                (change)="onAssign(day, slot, $any($event.target).value); $any($event.target).value = ''"
+              >
+                <option value="">{{ meal ? 'Change...' : '+ Assign' }}</option>
+                @for (recipe of availableRecipes(); track recipe.id) {
+                  <option [value]="recipe.id">{{ recipe.name }}</option>
+                }
+              </select>
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    <aside class="grocery-card" aria-labelledby="grocery-heading">
+      <div class="grocery-card__knot" aria-hidden="true">❦</div>
+      <h2 id="grocery-heading" class="script-heading">Grocery List</h2>
+
+      @if (mealPlanner.groceryItems().length === 0) {
+        <p class="grocery-empty">
+          Assign recipes to your week and their ingredients will appear here automatically.
+        </p>
+      } @else {
+        <ul class="grocery-list">
+          @for (item of mealPlanner.groceryItems(); track item.key) {
+            <li>
+              <label class="grocery-item" [class.grocery-item--checked]="item.checked">
+                <input
+                  type="checkbox"
+                  [checked]="item.checked"
+                  (change)="mealPlanner.toggleGroceryItem(item.key)"
+                />
+                <span>{{ item.label }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+  </div>
+
+  <div class="planner-footer">
+    <section class="notes-card" aria-labelledby="notes-heading">
+      <h2 id="notes-heading" class="script-heading script-heading--inline">
+        Notes <span aria-hidden="true">♥</span>
+      </h2>
+      <textarea
+        class="notes-input"
+        rows="3"
+        placeholder="Write prep reminders, pantry staples, or week notes..."
+        [value]="mealPlanner.notes()"
+        (input)="mealPlanner.updateNotes($any($event.target).value)"
+      ></textarea>
+    </section>
+
+    <aside class="quote-card" aria-label="Weekly inspiration">
+      <p>Small healthy choices make big dreams happen</p>
+      <span aria-hidden="true">— ♥ —</span>
+    </aside>
+  </div>
+
+  <app-confirm-dialog
+    [open]="clearDialogOpen()"
+    title="Clear meal plan"
+    message="Remove all planned recipes for the week?"
+    confirmLabel="Clear week"
+    (confirm)="confirmClearPlan()"
+    (cancel)="closeClearDialog()"
+  />
+</section>

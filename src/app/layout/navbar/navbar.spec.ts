@@ -34,7 +34,7 @@ describe('Navbar', () => {
     const links = Array.from(el.querySelectorAll('.nav__link')).map((link) =>
       link.textContent?.trim(),
     );
-    expect(links).toEqual(['Recipes', 'Add Recipe']);
+    expect(links).toEqual(['Recipes', 'Meal Planner', 'Add Recipe']);
 
     const favLink = el.querySelector('.fav-link') as HTMLAnchorElement;
     expect(favLink.getAttribute('href')).toBe('/favorites');

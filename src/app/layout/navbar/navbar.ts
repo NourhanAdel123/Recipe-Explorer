@@ -22,6 +22,7 @@ export class Navbar {
 
   readonly navItems: readonly NavItem[] = [
     { label: 'Recipes', path: '/', exact: true },
+    { label: 'Meal Planner', path: '/meal-planner' },
     { label: 'Add Recipe', path: '/recipes/new' },
   ];
 

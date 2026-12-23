@@ -62,6 +62,10 @@ describe('RecipeDetails', () => {
     expect(text).toContain('Pizza dough');
     expect(text).toContain('Bake for 15 minutes');
     expect(el.querySelector('.back-link')?.getAttribute('href')).toBe('/');
+    expect(el.querySelector('#meal-plan-day')).not.toBeNull();
+    expect(el.querySelector('#meal-plan-slot')).not.toBeNull();
+    const addMealBtn = el.querySelector('.meal-plan-control button') as HTMLButtonElement;
+    expect(addMealBtn.disabled).toBe(true);
     expect(el.querySelector('.actions a')?.getAttribute('href')).toBe('/recipes/1/edit');
     const actionButtons = Array.from(el.querySelectorAll('.actions button')).map((btn) =>
       btn.textContent?.trim(),

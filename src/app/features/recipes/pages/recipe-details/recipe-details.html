@@ -108,6 +108,41 @@
             </div>
           }
 
+          <div class="meal-plan-control">
+            <label class="sr-only" for="meal-plan-day">Select day for meal plan</label>
+            <select
+              id="meal-plan-day"
+              [value]="store.selectedDay()"
+              (change)="store.onSelectedDayChange($any($event.target).value)"
+            >
+              <option value="">Select day...</option>
+              @for (day of store.daysOfWeek; track day) {
+                <option [value]="day">{{ day }}</option>
+              }
+            </select>
+
+            <label class="sr-only" for="meal-plan-slot">Select meal slot</label>
+            <select
+              id="meal-plan-slot"
+              [value]="store.selectedSlot()"
+              (change)="store.onSelectedSlotChange($any($event.target).value)"
+            >
+              <option value="">Select meal...</option>
+              @for (slot of store.mealSlots; track slot) {
+                <option [value]="slot">{{ slot }}</option>
+              }
+            </select>
+
+            <button
+              type="button"
+              class="btn btn--ghost"
+              [disabled]="!store.canAddToMealPlan()"
+              (click)="store.addToMealPlan()"
+            >
+              Add to meal plan
+            </button>
+          </div>
+
           <div class="actions">
             <button
               type="button"

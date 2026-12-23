@@ -22,6 +22,14 @@ export const routes: Routes = [
     title: 'Favorites · Recipe Explorer',
   },
   {
+    path: 'meal-planner',
+    loadComponent: () =>
+      import('./features/meal-planner/pages/meal-planner-page/meal-planner-page').then(
+        (m) => m.MealPlannerPage,
+      ),
+    title: 'Meal Planner · Recipe Explorer',
+  },
+  {
     path: 'recipes/:id/edit',
     loadComponent: () =>
       import('./features/recipes/pages/recipe-form/recipe-form').then((m) => m.RecipeForm),

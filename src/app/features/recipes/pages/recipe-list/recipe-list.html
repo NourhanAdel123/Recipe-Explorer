@@ -1,82 +1,104 @@
-<section class="page">
-  <header class="page-header">
-    <div>
-      <h1>Explore Recipes</h1>
-      <p class="subtitle">Browse recipes, search by keyword, or filter by tag and meal type.</p>
-    </div>
-  </header>
+<section class="hero" aria-label="Featured recipes banner">
+  <img class="hero__image" src="/hero-banner.jpg" alt="" aria-hidden="true" />
+  <div class="hero__scrim" aria-hidden="true"></div>
 
-  <section class="controls" aria-label="Search and filter recipes">
-    <app-recipe-search
-      [value]="store.searchInput()"
-      (valueChange)="store.onSearchInputChange($event)"
-      (searchSubmit)="store.onSearchSubmit($event)"
-    />
-
-    <app-recipe-filters
-      [tags]="store.tags()"
-      [mealTypes]="store.mealTypes"
-      [cuisines]="store.cuisines()"
-      [difficulties]="store.difficulties()"
-      [sortOptions]="store.sortOptions"
-      [selectedTag]="store.selectedTag()"
-      [selectedMealType]="store.selectedMealType()"
-      [selectedCuisine]="store.selectedCuisine()"
-      [selectedDifficulty]="store.selectedDifficulty()"
-      [sortBy]="store.sortBy()"
-      [sortOrder]="store.sortOrder()"
-      [hasActiveFilter]="store.hasActiveFilter()"
-      (tagChange)="store.onTagChange($event)"
-      (mealTypeChange)="store.onMealTypeChange($event)"
-      (cuisineChange)="store.onCuisineChange($event)"
-      (difficultyChange)="store.onDifficultyChange($event)"
-      (sortByChange)="store.onSortByChange($event)"
-      (sortOrderChange)="store.onSortOrderChange($event)"
-      (clearFilters)="store.clearFilters()"
-    />
-  </section>
-
-  @if (store.loading()) {
-    <app-loading-state message="Loading recipes..." />
-  } @else if (store.error(); as errorMessage) {
-    <app-error-state [message]="errorMessage" (retry)="store.retry()" />
-  } @else if (store.filteredRecipes().length === 0) {
-    <div class="state-message" role="status" aria-live="polite">
-      <p>
-        @if (store.hasClientFilter() && store.recipes().length > 0) {
-          No recipes match the selected cuisine or difficulty on this page.
-        } @else {
-          No recipes found.
-        }
+  <div class="hero__inner">
+    <div class="hero__content">
+      <p class="hero__eyebrow">Fresh &amp; Wholesome</p>
+      <h1 class="hero__title">Explore <strong>Recipes</strong></h1>
+      <p class="hero__subtitle">
+        Browse delicious dishes, search by keyword, or filter by tag, meal type, cuisine, and
+        difficulty.
       </p>
-      @if (store.hasActiveFilter()) {
-        <button type="button" class="btn btn--ghost" (click)="store.clearFilters()">
-          Reset filters
-        </button>
-      }
+      <a class="hero__cta" href="#recipes-catalog">Browse Recipes</a>
     </div>
-  } @else {
-    <p class="results-summary" aria-live="polite">
-      @if (store.hasClientFilter()) {
-        Showing {{ store.filteredRecipes().length }} of {{ store.recipes().length }} recipes on this
-        page (filtered)
+  </div>
+</section>
+
+<section id="recipes-catalog" class="page">
+  <div class="layout">
+    <aside class="sidebar" aria-label="Filter recipes">
+      <h2 class="sidebar__title">Filter Recipes</h2>
+
+      <app-recipe-filters
+        [tags]="store.tags()"
+        [mealTypes]="store.mealTypes"
+        [cuisines]="store.cuisines()"
+        [difficulties]="store.difficulties()"
+        [sortOptions]="store.sortOptions"
+        [selectedTag]="store.selectedTag()"
+        [selectedMealType]="store.selectedMealType()"
+        [selectedCuisine]="store.selectedCuisine()"
+        [selectedDifficulty]="store.selectedDifficulty()"
+        [sortBy]="store.sortBy()"
+        [sortOrder]="store.sortOrder()"
+        [hasActiveFilter]="store.hasActiveFilter()"
+        (tagChange)="store.onTagChange($event)"
+        (mealTypeChange)="store.onMealTypeChange($event)"
+        (cuisineChange)="store.onCuisineChange($event)"
+        (difficultyChange)="store.onDifficultyChange($event)"
+        (sortByChange)="store.onSortByChange($event)"
+        (sortOrderChange)="store.onSortOrderChange($event)"
+        (clearFilters)="store.clearFilters()"
+      />
+    </aside>
+
+    <div class="catalog">
+      <div class="catalog__top">
+        <h2 class="catalog__heading">Recipes</h2>
+
+        <div class="catalog__search">
+          <app-recipe-search
+            [value]="store.searchInput()"
+            (valueChange)="store.onSearchInputChange($event)"
+            (searchSubmit)="store.onSearchSubmit($event)"
+          />
+        </div>
+      </div>
+
+      @if (store.loading()) {
+        <app-loading-state message="Loading recipes..." />
+      } @else if (store.error(); as errorMessage) {
+        <app-error-state [message]="errorMessage" (retry)="store.retry()" />
+      } @else if (store.filteredRecipes().length === 0) {
+        <div class="state-message" role="status" aria-live="polite">
+          <p>
+            @if (store.hasClientFilter() && store.recipes().length > 0) {
+              No recipes match the selected cuisine or difficulty on this page.
+            } @else {
+              No recipes found.
+            }
+          </p>
+          @if (store.hasActiveFilter()) {
+            <button type="button" class="btn btn--ghost" (click)="store.clearFilters()">
+              Reset filters
+            </button>
+          }
+        </div>
       } @else {
-        Showing {{ store.rangeStart() }}–{{ store.rangeEnd() }} of {{ store.total() }} recipes
-      }
-    </p>
+        <p class="results-summary" aria-live="polite">
+          @if (store.hasClientFilter()) {
+            Showing {{ store.filteredRecipes().length }} of {{ store.recipes().length }} recipes on
+            this page (filtered)
+          } @else {
+            Showing {{ store.rangeStart() }}–{{ store.rangeEnd() }} of {{ store.total() }} recipes
+          }
+        </p>
 
-    <div class="recipes-grid">
-      @for (recipe of store.filteredRecipes(); track recipe.id) {
-        <app-recipe-card [recipe]="recipe" />
+        <div class="recipes-grid">
+          @for (recipe of store.filteredRecipes(); track recipe.id) {
+            <app-recipe-card [recipe]="recipe" />
+          }
+        </div>
+
+        <app-pagination
+          [currentPage]="store.currentPage()"
+          [pageSize]="store.pageSize"
+          [totalItems]="store.total()"
+          [disabled]="store.loading()"
+          (pageChange)="store.onPageChange($event)"
+        />
       }
     </div>
-
-    <app-pagination
-      [currentPage]="store.currentPage()"
-      [pageSize]="store.pageSize"
-      [totalItems]="store.total()"
-      [disabled]="store.loading()"
-      (pageChange)="store.onPageChange($event)"
-    />
-  }
+  </div>
 </section>

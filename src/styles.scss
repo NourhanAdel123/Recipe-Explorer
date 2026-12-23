@@ -1,18 +1,26 @@
 :root {
-  --color-bg: #f8fafc;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-primary: #c2410c;
-  --color-primary-hover: #9a3412;
+  --color-surface-muted: #f6f7f2;
+  --color-border: #e4e7dc;
+  --color-text: #22261c;
+  --color-text-muted: #626859;
+  --color-primary: #6c8e2a;
+  --color-primary-hover: #56731f;
+  --color-primary-soft: #eef4e0;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
 
   --radius-md: 8px;
   --radius-lg: 12px;
 
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-  --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.12);
+  --shadow-sm: 0 1px 3px rgba(34, 38, 28, 0.06);
+  --shadow-md: 0 10px 24px rgba(34, 38, 28, 0.1);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 *,
@@ -23,12 +31,7 @@
 
 body {
   margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--font-sans);
   background: var(--color-bg);
   color: var(--color-text);
   line-height: 1.5;
@@ -41,7 +44,10 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 
   &--primary {
     background: var(--color-primary);
@@ -59,6 +65,7 @@ body {
 
     &:hover {
       background: var(--color-surface-muted);
+      border-color: #cfd5c3;
     }
   }
 

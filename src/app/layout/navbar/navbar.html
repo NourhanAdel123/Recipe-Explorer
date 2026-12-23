@@ -1,11 +1,16 @@
 <header class="navbar">
   <div class="navbar__inner">
-    <a class="brand" routerLink="/" aria-label="Recipe Explorer home">
+    <a class="brand" routerLink="/" aria-label="Recipe Explorer home" (click)="closeMenu()">
       <span class="brand__mark" aria-hidden="true">🍳</span>
       <span class="brand__text">Recipe Explorer</span>
     </a>
 
-    <nav class="nav" aria-label="Primary navigation">
+    <nav
+      id="primary-nav"
+      class="nav"
+      [class.nav--open]="menuOpen()"
+      aria-label="Primary navigation"
+    >
       <ul class="nav__list">
         @for (item of navItems; track item.path) {
           <li>
@@ -14,6 +19,7 @@
               [routerLink]="item.path"
               routerLinkActive="nav__link--active"
               [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+              (click)="closeMenu()"
             >
               {{ item.label }}
             </a>
@@ -21,5 +27,53 @@
         }
       </ul>
     </nav>
+
+    <div class="navbar__actions">
+      <a
+        class="fav-link"
+        routerLink="/favorites"
+        routerLinkActive="fav-link--active"
+        aria-label="Favorites"
+        title="Favorites"
+        (click)="closeMenu()"
+      >
+        <svg
+          class="fav-link__icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+          />
+        </svg>
+        @if (favoritesService.count() > 0) {
+          <span class="fav-link__badge" aria-hidden="true">{{ favoritesService.count() }}</span>
+        }
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-controls="primary-nav"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="menuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+        (click)="toggleMenu()"
+      >
+        @if (menuOpen()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        }
+      </button>
+    </div>
   </div>
 </header>

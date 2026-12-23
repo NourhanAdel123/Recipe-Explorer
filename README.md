@@ -1,59 +1,108 @@
-# RecipeExplorer
+# Recipe Explorer
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.
+A responsive **Angular 21** web application for discovering recipes, exploring cooking details, managing simulated CRUD operations, saving favorites, and planning weekly meals using the [DummyJSON Recipes API](https://dummyjson.com/docs/recipes).
 
-## Development server
+## Features
 
-To start a local development server, run:
+- **Recipe Discovery (`/`)**
+  - Responsive grid of recipe cards with image fallback, cuisine, rating, difficulty badge, and prep time
+  - Debounced keyword search unified with filter, sort, and pagination requests (`switchMap` + `catchError` + `takeUntilDestroyed`)
+  - Server-side filtering by **Tag** and **Meal Type**
+  - Client-side filtering by **Cuisine** and **Difficulty** (derived from the current page dataset)
+  - Sorting by **Name**, **Rating**, **Prep time**, **Cook time**, or **Calories** (`asc` / `desc`)
+  - Reusable pagination component backed by API `total`, `skip`, and `limit` metadata
+  - Reusable loading, error (with retry), and empty states
+- **Recipe Details (`/recipes/:id`)**
+  - Full metadata (cuisine, difficulty, rating, review count, prep/cook/total time, servings, calories, meal types, tags)
+  - Readable ingredients list and numbered cooking instructions
+  - Actions to save/remove from favorites, assign to a day in the weekly meal plan, edit, or delete (with confirmation dialog)
+- **Simulated Recipe Management (`/recipes/new`, `/recipes/:id/edit`, Delete)**
+  - Reusable reactive form for creating (`POST /recipes/add`) and editing (`PATCH /recipes/:id`) recipes
+  - Confirmation dialog before sending `DELETE /recipes/:id`
+  - Session-level in-memory state overlay (`RecipeSessionStore`) and toast feedback
+- **Favorites (`/favorites`)**
+  - Save/remove favorites from recipe cards or the details page
+  - Persisted in browser `localStorage` (`recipe-explorer:favorites`) across refreshes
+  - Helpful empty state with link back to recipe discovery
+- **Weekly Meal Planner (`/meal-planner`)** *(Bonus)*
+  - 7-day grid (Monday–Sunday) with empty states per day
+  - Assign, change, remove, or clear recipes for the week
+  - Persisted in browser `localStorage` (`recipe-explorer:meal-plan`) across refreshes
 
-```bash
-ng serve
-```
+## Tech Stack
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Angular 21 (Standalone Components, Signals, `OnPush` change detection, lazy-loaded routes)
+- RxJS 7.8
+- SCSS with CSS custom properties
+- Vitest (`ng test`)
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Getting Started
 
 ```bash
-ng test
+# Install dependencies
+npm install
+
+# Start the development server (http://localhost:4200/)
+npm start
+
+# Production build
+npm run build
+
+# Run unit tests (single run)
+npx ng test --watch=false
 ```
 
-## Running end-to-end tests
+## Configuration
 
-For end-to-end (e2e) testing, run:
+The API base URL is configured in:
 
-```bash
-ng e2e
+- `src/environments/environment.ts` (production)
+- `src/environments/environment.development.ts` (development)
+
+```ts
+export const environment = {
+  production: false,
+  apiBaseUrl: 'https://dummyjson.com',
+};
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Project Structure
 
-## Additional Resources
+```text
+src/app/
+├── layout/
+│   ├── navbar/             # Sticky top navigation bar
+│   └── footer/             # Footer with API attribution
+├── shared/
+│   ├── components/
+│   │   ├── loading-state/  # Reusable accessible spinner/status
+│   │   ├── error-state/    # Reusable alert with optional retry
+│   │   ├── pagination/     # Reusable responsive paginator
+│   │   ├── confirm-dialog/ # Reusable accessible alertdialog
+│   │   └── toast-container/# Global toast notifications
+│   └── services/
+│       └── toast.service.ts
+└── features/
+    ├── recipes/
+    │   ├── constants/      # Static filter/sort/pagination constants
+    │   ├── models/         # TypeScript interfaces & query types
+    │   ├── services/       # RecipesService (DummyJSON HTTP client)
+    │   ├── state/          # RecipeListStore, RecipeDetailsStore, RecipeSessionStore
+    │   ├── components/     # RecipeCard, RecipeSearch, RecipeFilters
+    │   └── pages/          # RecipeList, RecipeDetails, RecipeForm
+    ├── favorites/
+    │   ├── services/       # FavoritesService (localStorage)
+    │   └── pages/          # FavoritesPage
+    └── meal-planner/
+        ├── models/         # DayOfWeek & WeeklyMealPlan types
+        ├── services/       # MealPlannerService (localStorage)
+        └── pages/          # MealPlannerPage
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Assumptions & Notes
+
+- **Simulated CRUD:** DummyJSON's `POST`, `PUT`, `PATCH`, and `DELETE` endpoints return simulated responses and do not modify the server dataset. Changes are reflected immediately in memory via `RecipeSessionStore` for the current session and reset on a full page refresh.
+- **Local Persistence:** Favorites and weekly meal plans are stored in browser `localStorage` and remain after refreshing on the same browser.
+- **Client-Side Filters:** DummyJSON has no dedicated endpoints for `cuisine` or `difficulty`, so those filters operate on the currently retrieved page of recipes.
+- **Optional Fields:** API fields that may be absent (such as image, rating, prep/cook time, ingredients, or instructions) are handled gracefully with fallbacks.
+- **No Authentication:** As a frontend-only assignment, no login, user accounts, or backend are required.

@@ -53,4 +53,21 @@ describe('RecipeCard', () => {
     expect(el.querySelector('.image-placeholder')).not.toBeNull();
     expect(el.textContent).toContain('Minimal Recipe');
   });
+
+  it('should toggle favorite state when clicking the favorite button', async () => {
+    localStorage.clear();
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      '.favorite-btn',
+    ) as HTMLButtonElement;
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    localStorage.clear();
+  });
 });

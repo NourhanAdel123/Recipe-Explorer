@@ -1,0 +1,39 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Favorites</h1>
+      <p class="subtitle">
+        Your saved recipes are stored in this browser and stay after a refresh.
+      </p>
+    </div>
+  </header>
+
+  @if (favoritesService.favorites().length === 0) {
+    <div class="empty-state" role="status" aria-live="polite">
+      <p class="empty-state__icon" aria-hidden="true">♡</p>
+      <h2>No favorite recipes yet</h2>
+      <p>Save recipes you love while browsing and they will appear here.</p>
+      <a class="btn btn--primary" routerLink="/">Browse recipes</a>
+    </div>
+  } @else {
+    <p class="results-summary" aria-live="polite">
+      {{ favoritesService.count() }}
+      {{ favoritesService.count() === 1 ? 'saved recipe' : 'saved recipes' }}
+    </p>
+
+    <div class="recipes-grid">
+      @for (recipe of favoritesService.favorites(); track recipe.id) {
+        <div class="favorite-item">
+          <app-recipe-card [recipe]="recipe" />
+          <button
+            type="button"
+            class="btn btn--ghost remove-btn"
+            (click)="removeFavorite(recipe)"
+          >
+            Remove from favorites
+          </button>
+        </div>
+      }
+    </div>
+  }
+</section>

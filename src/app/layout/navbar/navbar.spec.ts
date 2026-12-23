@@ -25,6 +25,6 @@ describe('Navbar', () => {
     const links = Array.from(el.querySelectorAll('.nav__link')).map((link) =>
       link.textContent?.trim(),
     );
-    expect(links).toEqual(['Recipes', 'Add Recipe']);
+    expect(links).toEqual(['Recipes', 'Favorites', 'Add Recipe']);
   });
 });

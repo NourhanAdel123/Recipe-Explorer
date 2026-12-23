@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { catchError, EMPTY, Subject, switchMap, tap } from 'rxjs';
 import { ToastService } from '../../../shared/services/toast.service';
+import { FavoritesService } from '../../favorites/services/favorites.service';
 import { Recipe } from '../models/recipe.model';
 import { RecipesService } from '../services/recipes.service';
 import { RecipeSessionStore } from './recipe-session.store';
@@ -11,6 +12,7 @@ import { RecipeSessionStore } from './recipe-session.store';
 export class RecipeDetailsStore {
   private readonly recipesService = inject(RecipesService);
   private readonly sessionStore = inject(RecipeSessionStore);
+  private readonly favoritesService = inject(FavoritesService);
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -23,6 +25,11 @@ export class RecipeDetailsStore {
   readonly error = signal<string | null>(null);
   readonly deleteDialogOpen = signal(false);
   readonly deleting = signal(false);
+
+  readonly isFavorite = computed(() => {
+    const current = this.recipe();
+    return current ? this.favoritesService.favoriteIds().has(current.id) : false;
+  });
 
   readonly totalTimeMinutes = computed(() => {
     const current = this.recipe();
@@ -105,6 +112,20 @@ export class RecipeDetailsStore {
     if (this.lastId !== null) {
       this.loadId$.next(this.lastId);
     }
+  }
+
+  toggleFavorite(): void {
+    const current = this.recipe();
+    if (!current) {
+      return;
+    }
+
+    const added = this.favoritesService.toggle(current);
+    this.toastService.info(
+      added
+        ? `Added "${current.name}" to favorites.`
+        : `Removed "${current.name}" from favorites.`,
+    );
   }
 
   openDeleteDialog(): void {

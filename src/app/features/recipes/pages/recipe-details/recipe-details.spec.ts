@@ -63,6 +63,10 @@ describe('RecipeDetails', () => {
     expect(text).toContain('Bake for 15 minutes');
     expect(el.querySelector('.back-link')?.getAttribute('href')).toBe('/');
     expect(el.querySelector('.actions a')?.getAttribute('href')).toBe('/recipes/1/edit');
-    expect(el.querySelector('.actions button')?.textContent).toContain('Delete recipe');
+    const actionButtons = Array.from(el.querySelectorAll('.actions button')).map((btn) =>
+      btn.textContent?.trim(),
+    );
+    expect(actionButtons[0]).toContain('Add to favorites');
+    expect(actionButtons[1]).toContain('Delete recipe');
   });
 });

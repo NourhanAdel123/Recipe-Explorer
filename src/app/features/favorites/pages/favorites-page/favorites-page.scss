@@ -1,0 +1,79 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0 0 0.25rem;
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+}
+
+.results-summary {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.favorite-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.remove-btn {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--color-text);
+  }
+
+  p {
+    margin: 0;
+    max-width: 42ch;
+  }
+
+  a.btn {
+    margin-top: 0.5rem;
+    text-decoration: none;
+  }
+}
+
+.empty-state__icon {
+  font-size: 2.25rem;
+  line-height: 1;
+  color: var(--color-primary);
+}

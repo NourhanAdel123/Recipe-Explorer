@@ -95,6 +95,16 @@
           }
 
           <div class="actions">
+            <button
+              type="button"
+              class="btn"
+              [class.btn--primary]="store.isFavorite()"
+              [class.btn--ghost]="!store.isFavorite()"
+              [attr.aria-pressed]="store.isFavorite()"
+              (click)="store.toggleFavorite()"
+            >
+              {{ store.isFavorite() ? '♥ Saved to favorites' : '♡ Add to favorites' }}
+            </button>
             <a class="btn btn--ghost" [routerLink]="['/recipes', recipe.id, 'edit']">
               Edit recipe
             </a>

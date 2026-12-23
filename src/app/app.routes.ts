@@ -14,6 +14,14 @@ export const routes: Routes = [
     title: 'Add Recipe · Recipe Explorer',
   },
   {
+    path: 'favorites',
+    loadComponent: () =>
+      import('./features/favorites/pages/favorites-page/favorites-page').then(
+        (m) => m.FavoritesPage,
+      ),
+    title: 'Favorites · Recipe Explorer',
+  },
+  {
     path: 'recipes/:id/edit',
     loadComponent: () =>
       import('./features/recipes/pages/recipe-form/recipe-form').then((m) => m.RecipeForm),

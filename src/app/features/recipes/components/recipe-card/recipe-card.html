@@ -11,6 +11,21 @@
         <div class="image-placeholder" aria-hidden="true">No image</div>
       }
 
+      <button
+        type="button"
+        class="favorite-btn"
+        [class.favorite-btn--active]="isFavorite()"
+        [attr.aria-pressed]="isFavorite()"
+        [attr.aria-label]="
+          isFavorite()
+            ? 'Remove ' + recipe().name + ' from favorites'
+            : 'Add ' + recipe().name + ' to favorites'
+        "
+        (click)="toggleFavorite($event)"
+      >
+        <span aria-hidden="true">{{ isFavorite() ? '♥' : '♡' }}</span>
+      </button>
+
       @if (recipe().difficulty; as difficulty) {
         <span class="badge" [class]="difficultyClass()">{{ difficulty }}</span>
       }
